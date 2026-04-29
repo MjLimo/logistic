@@ -1,0 +1,24 @@
+import { Navigate } from 'react-router-dom';
+
+export default function ProtectedRoute({ children }) {
+  const token = localStorage.getItem('auth_token');
+  const user = localStorage.getItem('user');
+
+  if (!token || !user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  let userData;
+
+  try {
+    userData = JSON.parse(user);
+  } catch {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (userData.role !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
